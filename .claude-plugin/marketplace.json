@@ -55,6 +55,24 @@
       "description": "Connect to a Tiger site over MCP or /api and turn a plain-English request into a published, reachable page — the exact tool sequence, generating images when the site has TigerImage, fixing the navigation a fresh install inherits from its theme, and a failure vocabulary for when the agent surface is off or out of scope.",
       "source": "./skills/tiger-authoring",
       "category": "Tiger"
+    },
+    {
+      "name": "fleet-ops",
+      "description": "Operate a Tiger platform's fleet through the TigerOps control plane — connect over MCP with a read-only, ops-scoped token, read the per-task authority ladder (off / read_only / needs_approval / auto_remediate), and work to the one rule that makes it safe: the agent is the brain, never the hands. Orientation skill for watching over or reporting on a Tiger fleet.",
+      "source": "./skills/fleet-ops",
+      "category": "Ops"
+    },
+    {
+      "name": "fleet-triage",
+      "description": "Interpret a Tiger fleet's health from a TigerOps task report and frame a recommendation an operator can act on — read utilization, headroom and health, tell routine from worth-surfacing, and keep to what an agent may recommend (a reversible drain or rebalance, for approval) versus what is never its to touch (terminate, teardown, tenant data, secrets). The playbook a needs_approval fleet task binds to.",
+      "source": "./skills/fleet-triage",
+      "category": "Ops"
+    },
+    {
+      "name": "fleet-brief",
+      "description": "Compose the fleet brief an operator actually reads — the morning digest and interval check-in — from one TigerOps report call: lead with what needs a human, then health exceptions, then a one-line all-clear; name every node and account; and never manufacture urgency a balanced fleet does not have.",
+      "source": "./skills/fleet-brief",
+      "category": "Ops"
     }
   ]
 }
