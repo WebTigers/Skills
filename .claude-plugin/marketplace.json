@@ -9,6 +9,12 @@
   },
   "plugins": [
     {
+      "name": "tiger-platform",
+      "description": "Find the canonical Tiger implementation to copy before writing new code — the generated capability index, a task-to-reference-file table (forms, edit-aware uniqueness, /api services, admin screens, grids, routes, settings, menus), and the AGENTS.md guide map. Use before building anything on Tiger, so a feature matches the platform instead of inventing a one-off.",
+      "source": "./skills/tiger-platform",
+      "category": "Tiger"
+    },
+    {
       "name": "tiger-module",
       "description": "Scaffold and build a complete Tiger feature module — controller, /api service, form, ACL, views, config, migrations, i18n — the update-safe \"extend, don't edit\" way.",
       "source": "./skills/tiger-module",
