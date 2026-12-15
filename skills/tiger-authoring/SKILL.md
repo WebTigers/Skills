@@ -27,16 +27,24 @@ sequence; the guide tells you the facts. When they disagree, the guide wins.
 
 - a **token** an admin minted at `/mcp/admin` (shown once), sent as `Authorization: Bearer tgr_…`; or
 - a **signed-in browser session** — from it, one call (`tiger / token / create`) mints your own `/api`
-  token, as the guide's §3 explains.
+  token, as the guide's §3 explains. If you stay on the session instead, each form-validated write needs
+  that form's `_csrf`: ask `tiger / csrf / get` with `operation=<module/service/method>` rather than
+  hunting for the screen that renders the form. A token is per form and **reusable** until it times out;
+  it is not single-use.
 
 With either, `GET /api/openapi` lists every call your account may make and nothing else, and
 `GET /api/docs` lists the documents on how Tiger is built. Without one, both answer 404. That is the
 access control working, not a broken site.
 
+**Then call `system / overview / get`** (admin accounts). One read gives the site's name, Tiger version,
+theme, languages, how many pages, menus and media items it has, whether MCP and the in-app agent are on,
+and — where the Coming Soon module is installed — `holding_page.showing`.
+
 **A "Coming Soon" page may be standing in front of the site.** A new site shows visitors a holding page
 until its owner publishes; anyone signed in sees the real site, so your view and a visitor's can
-differ. To see what the public sees, fetch the page with no session: the holding page carries
-`data-cs-skin` on `<html>`. Machine paths (`/api/*`, `/.well-known/*`, `robots.txt`, `llms.txt`) are
+differ. Ask instead of guessing: `holding_page.showing` in the overview, or `comingsoon / settings / get`
+(both need admin). On a Tiger older than 1.79 / ComingSoon 1.5, fetch the page with no session — the
+holding page carries `data-cs-skin` on `<html>`. Machine paths (`/api/*`, `/.well-known/*`, `robots.txt`, `llms.txt`) are
 never behind it.
 
 **Pick the skill for the job.** All are in the same marketplace
