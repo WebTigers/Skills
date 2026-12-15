@@ -11,6 +11,7 @@ Code**, the **Claude API**, and **TigerAgent**'s in-app Skills browser.
 
 | Skill | What it teaches the agent |
 |---|---|
+| **tiger-authoring** | **Start here** for any live Tiger site: recognise it, read its `/api/guide`, get a token, pick the right skill, know which calls need a person's OK — then build reachable pages. |
 | **tiger-module** | Scaffold a complete Tiger feature module — controller, `/api` service, form, ACL, views, migrations, i18n — the update-safe "extend, don't edit" way. |
 | **tiger-webservice** | Write a Tiger `/api` web service correctly — the one-endpoint TIGER message pattern, validate → transaction, deny-by-default ACL, the standard response envelope. |
 | **tiger-admin-screen** | Build an admin/account screen from the standard template so it matches the rest of the back office. |
