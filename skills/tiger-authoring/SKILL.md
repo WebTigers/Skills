@@ -183,6 +183,13 @@ returns the existing item (`existing: true`), so a retry is safe. Older sites (c
 have it: `data.available` on a wrong method name tells you; then ask the person to add the images in
 Admin → Media.
 
+**A whole set of files — a zip.** With `expand=1` and a single `url` that serves a zip, `fetchUrl` stores
+every file in it instead of the zip (`upload` with `expand=1` does the same for a zip you can send).
+`folder=site` puts them under a library folder; each file lands in `site/<its folder in the zip>`. The reply's
+`items` maps each path in the zip (`img/hero.jpg`) to the media item it became — use it to rewrite relative
+references in the pages you write. Hidden files and `__MACOSX/` are skipped; a file of a refused type is
+reported and skipped. Core 1.81+.
+
 The install-time token carries a curated starter set — **cms, blog, media, search, docs** — which
 covers content but deliberately stops short of site configuration. If the request needs a theme or
 skin change, say so and point the user at `/admin` or at `/mcp/admin` to widen the token. Do not try to
