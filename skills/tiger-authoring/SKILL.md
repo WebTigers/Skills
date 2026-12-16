@@ -190,6 +190,14 @@ every file in it instead of the zip (`upload` with `expand=1` does the same for 
 references in the pages you write. Hidden files and `__MACOSX/` are skipped; a file of a refused type is
 reported and skipped. Core 1.81+.
 
+**A contact form or an email signup — never build one.** Both ship with the site. Put the shortcode in
+the page body: `[mailform]` for a contact form (a visitor's message is emailed to the site owner), and
+`[newsletter_form]` for a double opt-in signup. `[mailform subscribe="yes"]` adds an "also subscribe me"
+box. The contact form stays invisible until the owner sets who receives the messages — Admin → Contact
+Form, or `mailform__mailform__saveSettings` (`recipient`) if the token's scope includes `mailform`. Tell
+the user that one step; never put an email address in the page to stand in for it. A theme with its own
+form markup posts to `mailform/mailform/send` instead (fields in `/api/guide`, "Public forms"). Core 1.83+.
+
 The install-time token carries a curated starter set — **cms, blog, media, search, docs** — which
 covers content but deliberately stops short of site configuration. If the request needs a theme or
 skin change, say so and point the user at `/admin` or at `/mcp/admin` to widen the token. Do not try to
