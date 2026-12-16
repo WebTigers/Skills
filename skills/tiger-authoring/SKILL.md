@@ -168,11 +168,20 @@ So:
 
 | They asked for | Tool | |
 |---|---|---|
-| An image in the page | `media__media__upload` (you have the file) · **`tigerimage__image__generate`** (you need one made) | in scope |
+| An image in the page | **`media__media__fetchUrl`** (the image is at a URL) · `media__media__upload` (you can send the file itself — not over MCP) · **`tigerimage__image__generate`** (you need one made) | in scope |
 | A blog post rather than a page | `blog__post__save` | in scope |
 | A section with its own navigation | a `type=layout` page containing `[menu name="…"]`, then point pages at it with `layout_key` | in scope |
 | Search | `search__search__*` | in scope |
 | **A different theme or skin** | `system__settings__save` (`tiger.theme` / `tiger.skin`) | **NOT in the default token scope** |
+
+**Images that already exist somewhere — use `fetchUrl`, not a person.** Upload takes a multipart
+file, which an MCP client or a browser-driven agent usually can't send. `media__media__fetchUrl` takes
+`url` (or `urls`, up to 10) and the site downloads it into the library: same size limit, type allow-list
+and scanning as an upload; returns the `media` item (`media_id`, `url`). The file must be on the public
+internet over http(s) — the site refuses private and local addresses. Fetching the same file twice
+returns the existing item (`existing: true`), so a retry is safe. Older sites (core before 1.80) don't
+have it: `data.available` on a wrong method name tells you; then ask the person to add the images in
+Admin → Media.
 
 The install-time token carries a curated starter set — **cms, blog, media, search, docs** — which
 covers content but deliberately stops short of site configuration. If the request needs a theme or
