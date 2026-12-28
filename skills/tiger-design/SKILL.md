@@ -57,8 +57,9 @@ per-org via a config row, not a module cloned per site (the WordPress-multisite 
 
 ## Add a skin = a CSS-variable overlay (the cheapest win)
 
-A skin is `:root { --bs-* }` (plus component `--bs-btn-*` etc.) overrides in
-`themes/<theme>/assets/skins/<name>.css` — **auto-discovered**, plus a catalog entry. No structure, no
+A skin is `:root { --bs-* }` (plus component `--bs-btn-*` etc.) overrides in the theme's
+`assets/skins/<name>.css` — `themes/puma/assets/skins/` for the base theme inside core,
+`application/modules/theme-<key>/assets/skins/` for an installed theme — **auto-discovered**, plus a catalog entry. No structure, no
 rebuild; it hot-swaps live (per-user via a cookie, per-org via a `config` row). Recolor by overriding
 Bootstrap's variables, not by writing component CSS.
 
@@ -78,8 +79,9 @@ define skin variables so they read well in both.
 ## The golden rule for a `.phtml` view: no inline `<script>` / `<style>`
 
 **Never put inline `<script>` or `<style>` in a `.phtml`** (the one exception is CMS page *content*). JS
-goes through `$this->asset('js/foo.js')` (cache-busted, root-relative `/_theme/...`); CSS belongs in a
-skin. Inline style can't be reskinned and violates CSP hygiene. Build views with **semantic Bootstrap
+is a file in the module's `assets/`, registered from the view with its published URL —
+`$this->pageScript('/_modules/<slug>/js/foo.js')` — and the layout emits it (see **Assets** below for the
+URL of each kind of file); CSS belongs in a skin. Inline style can't be reskinned and violates CSP hygiene. Build views with **semantic Bootstrap
 utility classes only** — no bespoke CSS — so a skin restyles every screen at once. This is exactly what
 keeps the admin template (`tiger-admin-screen` skill) consistent.
 
@@ -117,11 +119,16 @@ chrome/nav is built for *its* pages and shouldn't hijack the site.
 This is the path for gate tiers **2** and **3** (a new theme for this install, or one to share) — not
 tier 1 (which is CMS rows on an existing theme, no module). A theme is a whole *view layer*, not a
 recolor — so a new theme is more than a skin. When you are building a new theme (not editing PUMA, not
-adding a skin), do these five things, the framework-native way (THEMES.md §8). Skipping any of them is
+adding a skin), do these six things, the framework-native way (THEMES.md §8). Skipping any of them is
 the usual reason a new theme looks half-applied.
 
+A new theme is a module. It lives at `application/modules/theme-<key>/`, where `<key>` is the bare name in
+its `theme.json` (`"key": "aurora"` → `theme-aurora`; never write `theme-` into the key). The paths below are
+relative to that folder. (`themes/puma/` is the base theme inside core: read it as the example, never
+build into it.)
+
 1. **Create the theme's own LAYOUT.** A theme owns its chrome. Add
-   `themes/<theme>/layouts/scripts/<layout>.phtml` — the `<html>` shell: the `<head>` (see step 2 — this
+   `layouts/scripts/<layout>.phtml` — the `<html>` shell: the `<head>` (see step 2 — this
    is the one that silently breaks SEO), the header/nav, `<?= $this->layout()->content ?>` for the page
    body, and the footer. Ship a `default` layout at minimum (a few named layouts is fine when chrome
    varies — a landing header vs an inner-page header). **Do not reuse another theme's layout** — a new
@@ -139,7 +146,7 @@ the usual reason a new theme looks half-applied.
    ```
    Seed `headTitle` from `$this->title`/`$this->siteName` only as a *fallback* (so a `<title>` always
    renders and an author's `seo_title` still wins) — never a hardcoded literal. See THEMES.md §8c.
-3. **Build the theme's own header + footer MENUS.** Declare them in `themes/<theme>/configs/menus.ini`
+3. **Build the theme's own header + footer MENUS.** Declare them in `configs/menus.ini`
    (e.g. a `[primary]` header menu and a `[footer]` / `[footer-social]` menu; items are `label` + `url`
    **or** `page_key`, nestable via `children`), and **render them in the layout** —
    `<?= $this->menu('primary', ['class'=>'navbar-nav','item_class'=>'nav-item','link_class'=>'nav-link']) ?>`
@@ -159,11 +166,30 @@ the usual reason a new theme looks half-applied.
    the hint's `title`/`description`/`image` into the head registry for you (`image` = a media-library id
    or an absolute URL); without the attributes the page still gets the site-level baseline. This only
    works if the layout renders the head registry (step 2).
-5. **Put CSS and JS in their OWN files.** A theme's styles and scripts live under
-   `themes/<theme>/assets/` — `assets/css/*.css`, `assets/js/*.js`, and skins in `assets/skins/*.css` —
-   referenced with `$this->asset('css/theme.css')` / `$this->asset('js/theme.js')`, **never** an inline
-   `<style>` or `<script>` in the layout or a page (the golden rule below). One file per concern:
-   cache-busted, CSP-clean, and reskinnable.
+5. **Put EVERY file a browser loads inside `assets/`.** CSS in `assets/css/`, JS in `assets/js/`, fonts,
+   images and vendor libraries alongside, skins in `assets/skins/`. `assets/` is the only folder published
+   (at the `assetBase` in `theme.json`); a stylesheet, font or image anywhere else in the package is never
+   served. In the layout, take the base once and link through it:
+   ```php
+   <?php $asset = Tiger_Theme::assetBase(); ?>            <?php /* "/_aurora", from theme.json */ ?>
+   <link rel="stylesheet" href="<?= $this->asset($asset . '/css/aurora.css') ?>">
+   ```
+   Never `$this->asset('css/aurora.css')` (a relative path is returned unchanged and breaks on any nested
+   URL), and never `$this->themeAssets` for the theme's own files (it is the base theme's `/_theme` on every
+   request except the theme's own `content/` pages, so CMS and shop pages would load PUMA's CSS). Never an
+   inline `<style>` or `<script>` (the golden rule above). One file per concern: cache-busted, CSP-clean,
+   and reskinnable.
+6. **Package it the way the installer reads it.** The release ZIP has `theme.json` at its root, or in one
+   folder directly under the root; anything deeper is refused ("Package has no valid module.json or
+   theme.json at its root"), and files beside that folder are not installed. One ZIP is one theme: design
+   docs, source artwork and other deliverables go in a separate download. The folder name inside the ZIP
+   doesn't matter. Full rules: MODULE_VENDORS.md §0.
+   ```
+   aurora.zip
+     theme-aurora/            theme.json ("key": "aurora", "assetBase": "/_aurora")
+       layouts/  views/  content/  components/  configs/
+       assets/                css/  js/  fonts/  img/  skins/
+   ```
 
 ## Menus: `configs/menus.ini` (base tier), CMS overrides (live tier)
 
@@ -174,9 +200,19 @@ admin lists them as editable (fork-on-first-edit).
 
 ## Assets
 
-All asset URLs are **root-relative** (`/_theme/...`), never a hardcoded FQDN (clean staging→prod,
-ALB/proxy-safe). `$this->asset('css/x.css')` appends `?v=<filemtime>` so a deploy's changed CSS/JS is
-picked up with no manifest and no hard refresh.
+Only a package's `assets/` folder is published, and every asset URL is **root-relative**, never a
+hardcoded FQDN (clean staging→prod, ALB/proxy-safe). Where each kind of file is served:
+
+| Whose file | Published at | Link it with |
+|---|---|---|
+| a code module's | `/_modules/<slug>/` | `$this->asset('js/foo.js', '<slug>')` |
+| a theme module's | its `theme.json` `assetBase` | `$this->asset(Tiger_Theme::assetBase() . '/css/x.css')` |
+| the base theme's (PUMA: Bootstrap, `tiger.*.js`) | `/_theme/` | `$this->asset('/_theme/js/tiger.modal.js')` |
+
+`$this->asset()` appends `?v=<filemtime>` to a root-relative path so a deploy's changed CSS/JS is picked up
+with no manifest and no hard refresh. A path without a leading `/` (and no module argument) is returned
+unchanged (no `?v=`) and resolves against the page URL. Inside a stylesheet, `url(...)` resolves against
+the stylesheet, so `url('../fonts/x.woff2')` from `assets/css/` reaches `assets/fonts/`.
 
 ## Rules
 
