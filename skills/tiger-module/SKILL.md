@@ -34,7 +34,8 @@ This gives a live controller + `/api` service + ACL + views + config to build fr
 ## Module anatomy
 
 ```
-application/modules/<name>/
+application/modules/<slug>/  ; the folder name IS module.json's "slug"
+  module.json                ; the manifest: slug, name, version, requires, pricing
   Bootstrap.php              ; extends Zend_Application_Module_Bootstrap; _init* hooks (nav, routes-override)
   controllers/               ; <Name>_IndexController, <Name>_AdminController (PSR-0 underscore — REQUIRED)
   services/                  ; <Name>_Service_*  (the /api surface — see the tiger-webservice skill)
@@ -45,6 +46,30 @@ application/modules/<name>/
   configs/routes.ini         ; OPTIONAL pretty aliases only (canonical path works free)
   migrations/                ; NNNN_name.php, additive-only
   languages/<lang>/<name>.php ; semantic, owner-prefixed i18n keys
+  assets/                    ; EVERY file a browser loads (js/, css/, img/) — the only folder published
+```
+
+## Packaging — what the installer accepts (modules and themes alike)
+
+A theme is a module (`theme.json` instead of `module.json`, installed as `theme-<key>` — see the
+`tiger-design` skill), and both go through the same installer. Its rules, from MODULE_VENDORS.md §0:
+
+- **The manifest is at the ZIP's root, or in one folder directly under it.** Deeper is refused with
+  "Package has no valid module.json or theme.json at its root." When it's in a folder, that folder is the
+  module and anything beside it at the root is not installed. One ZIP, one module; design docs and other
+  deliverables go in a separate download.
+- **The folder name inside the ZIP doesn't matter** — the module installs at `application/modules/<slug>`.
+- **Only `assets/` is served**, at `/_modules/<slug>/`. Link with the module argument:
+  `$this->asset('js/foo.js', '<slug>')` → `/_modules/<slug>/js/foo.js?v=…`; register a page script with
+  `$this->pageScript('/_modules/<slug>/js/foo.js')`. Controllers, views, configs, migrations and docs are
+  read on the server and never served.
+
+```
+acmeshop.zip
+  acmeshop/                  ; any name
+    module.json              ; "slug": "acmeshop"
+    Bootstrap.php  controllers/  services/  forms/  models/  views/  configs/  migrations/  languages/
+    assets/                  ; → /_modules/acmeshop/
 ```
 
 ## The pieces, briefly
